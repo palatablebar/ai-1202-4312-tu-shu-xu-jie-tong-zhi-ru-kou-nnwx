@@ -67,3 +67,49 @@ class TestRecall(Workspace):
         terms=replace(prepare(frame,catalog),stamp='outdated')
         with self.assertRaisesRegex(Problem,'RETRIEVAL_VERSION_CHANGED'):
             retrieve(terms,catalog,frame,LiveView(catalog.number,0,{}))
+
+    def _publish_revision(self, revised, aliases=None):
+        with self.desk.store.transaction() as tx:
+            current = head(tx).number
+        if current == 0:
+            self.install_catalog()
+            expected = 1
+        else:
+            expected = current
+        batch = self.desk.stage({'batch': 'revised-catalog', 'rows': revised})
+        self.desk.release({'expected': expected, 'batch': batch['batch'],
+                           'aliases': self.case['aliases'] if aliases is None else aliases, 'at': self.at})
+
+    def test_template_revision_changes_rare_term_recall(self):
+        # 模板改版引入新的稀有词后，新发布版必须能召回新词；旧版索引不得残留。
+        rare = '复核'
+        self.assertNotIn('desk-a', {hit.row['key'] for hit in self.search(query=rare).hits})
+        self._publish_revision([{**self.case['feed']['rows'][0], 'revision': 2,
+                                 'label': '续期办理入口复核',
+                                 'tags': ['图书', '续借', '复核']}])
+        after = self.search(query=rare)
+        keys = {hit.row['key'] for hit in after.hits}
+        self.assertIn('desk-a', keys)
+        self.assertTrue(all(hit.edition == 2 for hit in after.hits))
+
+    def test_withdrawn_template_leaves_the_inverted_set(self):
+        # 撤回后的模板必须从倒排集合消失，稀有词不再把它召回。
+        self.install_catalog()
+        self._publish_revision([{'key': 'desk-a', 'revision': 2, 'withdraw': True}])
+        result = self.search()
+        self.assertNotIn('desk-a', {hit.row['key'] for hit in result.hits})
+        # 仍可见的 standard 入口不受影响。
+        self.assertIn('desk-b', {hit.row['key'] for hit in result.hits})
+
+    def test_backfill_only_uses_templates_visible_to_this_library(self):
+        # 补位行必须同馆（market）、在生效窗口内；他馆或未生效记录不能凑数。
+        self.install_catalog()
+        # early-proof 是同馆但未到 opens 的 assist，不能被补位；可见 assist desk-a 被阻断后，
+        # 不存在合格伙伴臂，检索只返回 standard。
+        self.desk.update({'event': 'blk-a', 'target': 'desk-a', 'revision': 1,
+                          'kind': 'block', 'at': self.at, 'data': {}})
+        result = self.search(query='延长 天数')
+        keys = {hit.row['key'] for hit in result.hits}
+        self.assertIn('desk-b', keys)
+        self.assertNotIn('early-proof', keys)
+        self.assertNotIn('desk-a', keys)

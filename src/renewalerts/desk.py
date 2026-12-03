@@ -27,7 +27,7 @@ class QuerySession:
         snapshot = signals.snapshot(self.conn,self.release,request.at)
         parsed = language.prepare(request,self.release,transcript)
         candidates = finder.retrieve(parsed,self.release,request,snapshot)
-        output = review.decide(candidates,snapshot,request,parsed)
+        output = review.decide(candidates,snapshot,request,parsed,self.release)
         return results.issue(self.conn,earlier,self.owner,token,request,parsed,candidates,output)
 
 

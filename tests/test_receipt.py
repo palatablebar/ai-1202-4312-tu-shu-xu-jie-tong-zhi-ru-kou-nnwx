@@ -122,3 +122,32 @@ class TestReceipt(Workspace):
         self.assertEqual(summary['recent_receipts'],1)
         self.assertEqual(summary['by_edition'],{'1':1})
         self.assertTrue(summary['renewal_stream']['assignment_health'])
+
+    def test_template_revision_re_routes_through_new_edition(self):
+        # 模板改版后，稀有词召回与分流裁决都必须在新发布版重新判定。
+        self.install_catalog()
+        before = self.desk.lookup({**self.case['normal'], 'request': 'before-revision'}, self.reader)
+        revision = [{**self.case['feed']['rows'][0], 'revision': 2,
+                     'label': '续期办理入口复核', 'tags': ['图书', '续借', '复核']}]
+        batch = self.desk.stage({'batch': 'revised', 'rows': revision})
+        self.desk.release({'expected': 1, 'batch': batch['batch'],
+                           'aliases': self.case['aliases_next'], 'at': self.at})
+        fresh = Desk(self.path).lookup(
+            {**self.case['normal'], 'request': 'after-revision', 'query': '看 还能借 复核'}, self.reader)
+        self.assertNotEqual(before['settings_stamp'], fresh['settings_stamp'])
+        self.assertEqual(set(fresh['versions'].values()), {2})
+        self.assertIn('复核', fresh['query']['effective'])
+        self.assertIn('desk-a', {row['key'] for row in fresh['rows']})
+
+    def test_withdrawn_assist_re_routes_to_standard_without_stale_index(self):
+        # 撤回辅助模板后，新版本不再召回它，分流降级到健康标准入口。
+        self.install_catalog()
+        self.install_observations()
+        self.desk.stage({'batch': 'drop-assist', 'rows': [{'key': 'desk-a', 'revision': 2, 'withdraw': True}]})
+        self.desk.release({'expected': 1, 'batch': 'drop-assist', 'at': self.at})
+        result = Desk(self.path).lookup(
+            {**self.case['normal'], 'request': 'after-withdraw-e2e'}, self.reader)
+        self.assertEqual(set(result['versions'].values()), {2})
+        self.assertEqual([row['key'] for row in result['rows']], ['desk-b'])
+        self.assertEqual(result['rows'][0]['reason'], 'STANDARD_ROUTE_FALLBACK')
+        self.assertEqual(result['retrieval_paths']['lexical'], 1)

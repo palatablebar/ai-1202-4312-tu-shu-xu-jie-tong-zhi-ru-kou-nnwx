@@ -2,7 +2,7 @@ from dataclasses import dataclass, replace
 from math import isfinite
 
 from .contracts import Decision, ReaderRequest
-from .strata_rules import evaluate, renewal_allocation, verify_need, renewal_disposition
+from .strata_rules import complete_plan, evaluate, renewal_allocation, verify_need, renewal_disposition
 from ..primitives import Problem
 
 
@@ -15,16 +15,16 @@ class ServiceResult:
     review: dict
 
 
-def decide(retrieval, live, frame, intent):
+def decide(retrieval, live, frame, intent, edition):
     if retrieval.edition != live.edition or intent.stamp != retrieval.stamp:
         raise Problem('POLICY_VERSION_CHANGED', status=409)
     requirements = ReaderRequest.read(intent.facts)
     verify_need(requirements)
-    evaluated = evaluate(retrieval.hits, requirements, frame, live.states, intent)
-    evaluated = tuple(evaluated)
-    expected = {hit.row['key'] for hit in retrieval.hits}
-    seen = {entry.hit.row['key'] for entry in evaluated}
-    if seen != expected or len(evaluated) != len(seen):
+    planned, backfilled_keys = complete_plan(retrieval.hits, edition, frame, live, requirements, intent)
+    evaluated = tuple(evaluate(planned, requirements, frame, live.states, intent, backfilled_keys))
+    expected = {id(hit) for hit in planned}
+    seen = [id(entry.hit) for entry in evaluated]
+    if set(seen) != expected or len(seen) != len(expected):
         raise RuntimeError('business decisions must account for each candidate exactly once')
     for entry in evaluated:
         if entry.hit.edition != retrieval.edition or not isfinite(entry.value):

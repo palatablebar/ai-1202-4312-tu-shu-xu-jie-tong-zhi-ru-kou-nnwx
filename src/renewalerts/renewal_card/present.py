@@ -4,9 +4,10 @@ from collections import Counter
 def compile_result(frame, query, retrieved, decided):
     labels = Counter()
     response = []
-    exposures = 0
+    accounted = 0
+    retrieved_keys = {hit.row['key'] for hit in retrieved.hits}
     for decision in (*decided.allowed,*decided.withheld):
-        exposures += 1
+        accounted += 1
         if not decision.eligible:
             labels[decision.reason] += 1
         elif len(response) < frame.size:
@@ -17,13 +18,16 @@ def compile_result(frame, query, retrieved, decided):
             row['sources'] = list(evidence.routes)
             row['matched'] = list(evidence.overlap)
             response.append(row)
-    if exposures != len(retrieved.hits):
+    # 对账对象是裁决层实际处理的全部命中（含为凑齐同计划配比而补入的伙伴臂）。
+    decided_keys = {entry.hit.row['key'] for entry in (*decided.allowed,*decided.withheld)}
+    expected = retrieved_keys | {key for key in decided_keys if key not in retrieved_keys}
+    if accounted != len(expected) or decided_keys != expected:
         raise RuntimeError('one or more candidates lack a response record')
     matched = {term for outcome in response for term in outcome['matched']}
     window = set(query.positive)
     matched_count = len(matched.intersection(window))
-    metrics = dict(considered=exposures,indexed=retrieved.pool_size,rendered=len(response),
-                   eligible=exposures-sum(labels.values()),withheld=sum(labels.values()),
+    metrics = dict(considered=accounted,indexed=retrieved.pool_size,rendered=len(response),
+                   eligible=accounted-sum(labels.values()),withheld=sum(labels.values()),
                    query_coverage=(matched_count/len(window)) if window else 0.0)
     return response,labels,metrics
 
