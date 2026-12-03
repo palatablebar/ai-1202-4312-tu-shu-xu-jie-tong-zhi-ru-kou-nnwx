@@ -1,0 +1,35 @@
+{
+  "fields": {
+    "age_band": {
+      "kind": "text"
+    },
+    "arm": {
+      "kind": "text"
+    },
+    "basis_points": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "campaign": {
+      "kind": "text"
+    },
+    "horizon": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "min_events": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "srm_threshold": {
+      "kind": "real",
+      "max": 1000000,
+      "min": 0
+    }
+  },
+  "market": "readers",
+  "title": "图书续借通知入口"
+}

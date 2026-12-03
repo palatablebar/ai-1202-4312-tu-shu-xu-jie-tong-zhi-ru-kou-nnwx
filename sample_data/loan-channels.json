@@ -1,0 +1,396 @@
+{
+  "after": [
+    {
+      "at": 1796176830,
+      "data": {
+        "arm": "standard",
+        "propensity": 0.1,
+        "receipt": "exposure-04"
+      },
+      "event": "observed-4",
+      "kind": "exposure",
+      "revision": 1,
+      "target": "desk-b"
+    }
+  ],
+  "aliases": [
+    {
+      "priority": 5,
+      "target": "图书 续借",
+      "term": "还能借"
+    }
+  ],
+  "aliases_next": [
+    {
+      "priority": 7,
+      "target": "图书 续借 复核",
+      "term": "还能借"
+    }
+  ],
+  "at": 1796176800,
+  "before": [
+    {
+      "at": 1796176741,
+      "data": {
+        "arm": "standard",
+        "propensity": 0.1,
+        "receipt": "exposure-01"
+      },
+      "event": "observed-1",
+      "kind": "exposure",
+      "revision": 1,
+      "target": "desk-b"
+    },
+    {
+      "at": 1796176742,
+      "data": {
+        "arm": "standard",
+        "propensity": 0.1,
+        "receipt": "exposure-02"
+      },
+      "event": "observed-2",
+      "kind": "exposure",
+      "revision": 1,
+      "target": "desk-b"
+    },
+    {
+      "at": 1796176743,
+      "data": {
+        "arm": "standard",
+        "propensity": 0.1,
+        "receipt": "exposure-03"
+      },
+      "event": "observed-3",
+      "kind": "exposure",
+      "revision": 1,
+      "target": "desk-b"
+    }
+  ],
+  "delta": {
+    "batch": "approved-correction",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "续期办理入口复核",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 2,
+        "tags": [
+          "图书",
+          "续借",
+          "复核"
+        ]
+      },
+      {
+        "key": "archived-proof",
+        "revision": 2,
+        "withdraw": true
+      }
+    ]
+  },
+  "expect": {
+    "baseline": "RENEWAL_ASSIGNED"
+  },
+  "feed": {
+    "batch": "initial-shipment",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "续期办理入口",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借前查看可延长天数，有预约应按原规定归还。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "standard",
+          "basis_points": 1000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "south",
+        "key": "desk-b",
+        "label": "续期条件引导",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "scheduled",
+        "key": "early-proof",
+        "label": "续期办理入口待生效",
+        "market": "readers",
+        "opens": 1796188800,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借前查看可延长天数，有预约应按原规定归还。",
+        "closes": 1796176740,
+        "fields": {
+          "age_band": "all",
+          "arm": "standard",
+          "basis_points": 1000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "archived",
+        "key": "archived-proof",
+        "label": "续期条件引导旧档",
+        "market": "readers",
+        "opens": 1796167800,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "review",
+        "key": "restricted-proof",
+        "label": "复核留存件",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "文号互查与回执底稿",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "standard",
+          "basis_points": 1000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "records",
+        "key": "work-notice",
+        "label": "归档索引移交登记",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "register-bridge"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "north",
+        "key": "invalid-fields",
+        "label": "",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "north",
+        "key": "branch-external",
+        "label": "续期办理入口",
+        "market": "other-branch",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "续期办理入口",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "图书续借办理入口打开后核对本期额度和预约占用情况。",
+        "closes": 1796205600,
+        "fields": {
+          "age_band": "all",
+          "arm": "assist",
+          "basis_points": 9000,
+          "campaign": "renewal",
+          "horizon": 86400,
+          "min_events": 4,
+          "srm_threshold": 3.84
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "冲突来源",
+        "market": "readers",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "图书",
+          "续借"
+        ]
+      }
+    ]
+  },
+  "normal": {
+    "at": 1796176800,
+    "facts": {
+      "branch": "junior",
+      "exclude_group": "reminder",
+      "mode": "email",
+      "reader": "card-00912",
+      "renewals_left": 2
+    },
+    "limit": 6,
+    "query": "看 还能借",
+    "request": "replay-normal"
+  }
+}

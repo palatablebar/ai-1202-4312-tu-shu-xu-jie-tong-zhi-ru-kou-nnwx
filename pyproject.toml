@@ -1,0 +1,10 @@
+[project]
+name = "renewalerts"
+version = "0.1.0"
+description = "图书续借通知入口"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
